@@ -1,16 +1,20 @@
 ---
 title: Class-Closure Threat Response
-status: recovered
+status: recovered-paradigm-essay
 recovered_from: archive/rescue/structured-governing-params-2026-09-16
 recovered_commit: 4ed24bb
+published_artifacts:
+  - unicode-boundary-evasion.md
+  - class-closure-checklist.md
 note: >
-  This advisory was on the structured-governing-params rescue tip but never
+  This essay was on the structured-governing-params rescue tip but never
   landed with PR #4. Recovered 2026-11-03 after muster-triage residual check
-  flagged it as stranded tip-only content. Substance preserved. Residual
-  Perplexity export chrome removed 2026-11-20; rewrite same day for
-  presentation clarity. Mutation corpus count updated from the recovered
-  draft's 651 to the current 819 (CASEFOLD_EDGES expansion), matching
-  SECURITY.md and parity/mutations.jsonl.
+  flagged it as stranded tip-only content. This essay argued for a two-layer
+  publish; those layers now exist beside this file—prefer them for disclosure
+  and method reuse, and keep this for paradigm context. Residual Perplexity
+  export chrome removed 2026-11-20; rewrite same day for presentation clarity.
+  Mutation corpus count updated from the recovered draft's 651 to the current
+  819 (CASEFOLD_EDGES expansion), matching SECURITY.md and parity/mutations.jsonl.
 ---
 
 # Class-Closure Threat Response
