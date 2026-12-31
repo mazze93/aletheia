@@ -517,33 +517,76 @@ SAMPLES.forEach(function(s){
 document.getElementById("probe").addEventListener("input", run);
 run();
 
-/* ---------- §05 render the build spec from its own JSON ---------- */
+/* ---------- §05 render the build spec from its own JSON ----------
+   Spec values are data, never markup: every string is written through
+   textContent, so nothing in the JSON can become an element.             */
 (function(){
   var spec;
   try { spec = JSON.parse(document.getElementById("build-spec").textContent); }
   catch(e){ return; }
-  var el = document.getElementById("spec-render");
-  function list(title, arr, cls){
-    if(!arr || !arr.length) return "";
-    return "<h3 style='font-size:.95rem;margin:1.4rem 0 .4rem'>" + title + "</h3><ul>" +
-      arr.map(function(x){ return "<li" + (cls ? " class='"+cls+"'" : "") + ">" + x + "</li>"; }).join("") + "</ul>";
+  var out = document.createDocumentFragment();
+
+  /* new element holding plain text */
+  function el(tag, text){
+    var n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    return n;
   }
-  var h = "";
-  h += "<p><strong>" + spec.goal + "</strong></p>";
-  h += list("The Rust core owns", spec.rust_core_owns);
-  h += list("TypeScript retains", spec.typescript_retains);
-  h += list("TypeScript must NOT retain", spec.typescript_must_not_retain);
-  h += "<p><em>Python:</em> " + spec.python_role + "</p>";
-  h += "<div class='feedback'><strong>" + spec.security_argument.claim + "</strong><br>" +
-       spec.security_argument.counterweight + "</div>";
-  h += "<h3 style='font-size:.95rem;margin:1.4rem 0 .4rem'>Seams this introduces</h3><table><thead><tr><th>seam</th><th>risk</th></tr></thead><tbody>";
+  function heading(title){
+    var h = el("h3", title);
+    h.setAttribute("style", "font-size:.95rem;margin:1.4rem 0 .4rem");
+    out.appendChild(h);
+  }
+  function list(title, arr){
+    if(!arr || !arr.length) return;
+    heading(title);
+    var ul = el("ul");
+    arr.forEach(function(x){ ul.appendChild(el("li", x)); });
+    out.appendChild(ul);
+  }
+  /* text led by a label: <tag><labelTag>label</labelTag> text</tag> */
+  function labelled(tag, labelTag, label, text){
+    var n = el(tag, " " + text);
+    n.insertBefore(el(labelTag, label), n.firstChild);
+    out.appendChild(n);
+    return n;
+  }
+
+  var goal = el("p");
+  goal.appendChild(el("strong", spec.goal));
+  out.appendChild(goal);
+
+  list("The Rust core owns", spec.rust_core_owns);
+  list("TypeScript retains", spec.typescript_retains);
+  list("TypeScript must NOT retain", spec.typescript_must_not_retain);
+  labelled("p", "em", "Python:", spec.python_role);
+
+  var argument = el("div", spec.security_argument.counterweight);
+  argument.className = "feedback";
+  argument.insertBefore(el("br"), argument.firstChild);
+  argument.insertBefore(el("strong", spec.security_argument.claim), argument.firstChild);
+  out.appendChild(argument);
+
+  heading("Seams this introduces");
+  var table = el("table"), thead = el("thead"), tbody = el("tbody"), head = el("tr");
+  head.appendChild(el("th", "seam"));
+  head.appendChild(el("th", "risk"));
+  thead.appendChild(head);
   spec.new_seams_introduced.forEach(function(s){
-    h += "<tr><td class='mono' style='font-size:.8rem'>" + s.seam + "</td><td>" + s.risk + "</td></tr>";
+    var row = el("tr"), seam = el("td", s.seam);
+    seam.className = "mono";
+    seam.setAttribute("style", "font-size:.8rem");
+    row.appendChild(seam);
+    row.appendChild(el("td", s.risk));
+    tbody.appendChild(row);
   });
-  h += "</tbody></table>";
-  h += list("Acceptance criteria", spec.acceptance_criteria);
-  h += "<div class='feedback'><strong>First action.</strong> " + spec.first_action + "</div>";
-  el.innerHTML = h;
+  table.appendChild(thead);
+  table.appendChild(tbody);
+  out.appendChild(table);
+
+  list("Acceptance criteria", spec.acceptance_criteria);
+  labelled("div", "strong", "First action.", spec.first_action).className = "feedback";
+  document.getElementById("spec-render").appendChild(out);
 })();
 
 /* ---------- §08 the shared page ---------- */
